@@ -30,6 +30,7 @@ a{color:var(--plum)}
 .top img{height:40px;width:auto}
 .btn{display:inline-block;background:linear-gradient(135deg,var(--plum),#b0508f);color:#fff;text-decoration:none;font-weight:700;padding:12px 26px;border-radius:999px;box-shadow:0 8px 24px rgba(142,58,124,.28);transition:transform .2s,box-shadow .2s;border:0;font-family:inherit;font-size:17px;cursor:pointer}
 .btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(142,58,124,.36)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none;filter:grayscale(.4)}
 .btn.small{padding:8px 18px;font-size:15px}
 /* hero */
 .hero{position:relative;overflow:hidden;background:radial-gradient(1200px 600px at 50% 110%,#5a2a73 0%,var(--night2) 45%,var(--night) 100%);color:#fff;text-align:center;padding:70px 0 0}
@@ -273,7 +274,7 @@ footer a{color:#f0c9ea}
 
         <div class="field"><label class="consent"><input type="checkbox" id="f-consent" required><span><b>אני מאשר.ת</b> כי ידוע לי שעלות ההשתתפות בריטריט היא כ־450 ש״ח לאדם. לינק לתשלום בפייבוקס יישלח בוואטסאפ לאחר ההרשמה. <span class="req">*</span></span></label></div>
 
-        <div class="submit"><button class="btn" type="submit" id="f-submit">שליחת ההרשמה</button></div>
+        <div class="submit"><button class="btn" type="submit" id="f-submit" disabled>שליחת ההרשמה</button></div>
         <div class="msg" id="f-msg" role="status" aria-live="polite"></div>
       </form>
     </div>
@@ -290,7 +291,8 @@ document.querySelectorAll('.fade').forEach(el=>io.observe(el));
 document.querySelectorAll('.choices').forEach(g=>{const box=document.getElementById(g.dataset.group+'-other');g.addEventListener('change',()=>{const v=g.querySelector('input:checked');box.classList.toggle('on',v&&v.value==='other');if(v&&v.value==='other')box.focus()})});
 // submit (Web3Forms; mail goes to the address on this key)
 const KEY="26b96ddb-e56f-497d-b9ac-ba6a2ae0fdc5";
-const form=document.getElementById('regform'),msg=document.getElementById('f-msg'),btn=document.getElementById('f-submit');
+const form=document.getElementById('regform'),msg=document.getElementById('f-msg'),btn=document.getElementById('f-submit'),consent=document.getElementById('f-consent');
+const syncBtn=()=>{btn.disabled=!consent.checked;btn.title=consent.checked?'':'יש לאשר את עלות ההשתתפות'};consent.addEventListener('change',syncBtn);syncBtn();
 function pick(group){const v=form.querySelector('input[name="'+group+'"]:checked');if(!v)return'';return v.value==='other'?(document.getElementById(group+'-other').value.trim()||'אחר'):v.value}
 form.addEventListener('submit',async ev=>{
   ev.preventDefault();msg.className='msg';
@@ -311,7 +313,7 @@ form.addEventListener('submit',async ev=>{
     const j=await r.json();
     if(j.success){form.querySelectorAll('.field,.submit').forEach(e=>e.style.display='none');msg.innerHTML='תודה, '+name.replace(/[<>&]/g,'')+'! 🌿<br>ההרשמה התקבלה. ניצור קשר בוואטסאפ לגבי אישור ההשתתפות ופרטי התשלום.';msg.className='msg ok'}
     else throw new Error(j.message)
-  }catch(e){msg.textContent='משהו השתבש בשליחה. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.';msg.className='msg err';btn.disabled=false;btn.textContent='שליחת ההרשמה'}
+  }catch(e){msg.textContent='משהו השתבש בשליחה. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.';msg.className='msg err';btn.textContent='שליחת ההרשמה';syncBtn()}
 });
 </script>
 </body>
