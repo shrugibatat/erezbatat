@@ -291,8 +291,9 @@ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.targ
 document.querySelectorAll('.fade').forEach(el=>io.observe(el));
 // "other" text boxes
 document.querySelectorAll('.choices').forEach(g=>{const box=document.getElementById(g.dataset.group+'-other');g.addEventListener('change',()=>{const v=g.querySelector('input:checked');box.classList.toggle('on',v&&v.value==='other');if(v&&v.value==='other')box.focus()})});
-// submit (Web3Forms; mail goes to the address on this key: Matan, since Nov 30 2026)
-const KEY="0b8312d2-30f2-4e60-bcf8-26ce7cef9ff6";
+// submit (Web3Forms free plan = one recipient per key, so each registration is sent once per key)
+// key 1: Aeon (original form); key 2: Aeon's second form, recipient set to Matan (Nov 30 2026)
+const KEYS=["26b96ddb-e56f-497d-b9ac-ba6a2ae0fdc5","0b8312d2-30f2-4e60-bcf8-26ce7cef9ff6"];
 const form=document.getElementById('regform'),msg=document.getElementById('f-msg'),btn=document.getElementById('f-submit'),consent=document.getElementById('f-consent');
 const syncBtn=()=>{btn.disabled=!consent.checked;btn.title=consent.checked?'':'יש לאשר את עלות ההשתתפות'};consent.addEventListener('change',syncBtn);syncBtn();
 function pick(group){const v=form.querySelector('input[name="'+group+'"]:checked');if(!v)return'';return v.value==='other'?(document.getElementById(group+'-other').value.trim()||'אחר'):v.value}
@@ -306,13 +307,13 @@ form.addEventListener('submit',async ev=>{
   if(err){msg.textContent=err;msg.className='msg err';return}
   if(form.botcheck.checked)return;
   btn.disabled=true;btn.textContent='שולח...';
-  const data={access_key:KEY,subject:'הרשמה לריטריט דרך הריפוי: '+name,from_name:'דרך הריפוי · הרשמה',replyto:email,
+  const data={subject:'הרשמה לריטריט דרך הריפוי: '+name,from_name:'דרך הריפוי · הרשמה',replyto:email,
     'שם מלא':name,'טלפון':phone,'מייל':email,'מספר אנשים':people,'שמות המשתתפים הנוספים':form['f-others'].value.trim()||'-',
     'העדפה תזונתית':diet,'אלרגיות ורגישות למזון':form['f-allergy'].value.trim()||'-','משהו נוסף שחשוב לדעת':form['f-more'].value.trim()||'-',
     'אישור עלות':'מאשר.ת (450 ש"ח לאדם, לינק לתשלום בפייבוקס בוואטסאפ)'};
   try{
-    const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(data)});
-    const j=await r.json();
+    const res=await Promise.allSettled(KEYS.map(k=>fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:k},data))}).then(r=>r.json())));
+    const j=res.find(x=>x.status==='fulfilled'&&x.value.success)?{success:true}:{success:false,message:'all sends failed'};
     if(j.success){form.querySelectorAll('.field,.submit').forEach(e=>e.style.display='none');msg.innerHTML='תודה, '+name.replace(/[<>&]/g,'')+'! 🌿<br>ההרשמה התקבלה. ניצור קשר בוואטסאפ לגבי אישור ההשתתפות ופרטי התשלום.';msg.className='msg ok'}
     else throw new Error(j.message)
   }catch(e){msg.textContent='משהו השתבש בשליחה. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.';msg.className='msg err';btn.textContent='שליחת ההרשמה';syncBtn()}
