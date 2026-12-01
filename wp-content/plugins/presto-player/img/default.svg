@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="plyr-play" viewBox="0 0 18 18"><path d="M4 2.2v13.6L15.5 9z"/></symbol>
+<symbol id="plyr-pause" viewBox="0 0 18 18"><path d="M4 2h3.5v14H4zM10.5 2H14v14h-3.5z"/></symbol>
+<symbol id="plyr-rewind" viewBox="0 0 18 18"><path d="M9 4L2 9l7 5zM16 4l-7 5 7 5z"/></symbol>
+<symbol id="plyr-fast-forward" viewBox="0 0 18 18"><path d="M9 4l7 5-7 5zM2 4l7 5-7 5z"/></symbol>
+<symbol id="plyr-volume" viewBox="0 0 18 18"><path d="M1.5 6.5h3L9 3v12l-4.5-3.5h-3z"/><path d="M11.5 6.2a4 4 0 0 1 0 5.6M13.6 4.1a7 7 0 0 1 0 9.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="plyr-muted" viewBox="0 0 18 18"><path d="M1.5 6.5h3L9 3v12l-4.5-3.5h-3z"/><path d="M11.5 6.5l5 5M16.5 6.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+<symbol id="plyr-settings" viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 1.5v2.6M9 13.9v2.6M1.5 9h2.6M13.9 9h2.6M3.7 3.7l1.8 1.8M12.5 12.5l1.8 1.8M3.7 14.3l1.8-1.8M12.5 5.5l1.8-1.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+<symbol id="plyr-enter-fullscreen" viewBox="0 0 18 18"><path d="M2 6.5V2h4.5M11.5 2H16v4.5M16 11.5V16h-4.5M6.5 16H2v-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="plyr-exit-fullscreen" viewBox="0 0 18 18"><path d="M6.5 2v4.5H2M16 6.5h-4.5V2M11.5 16v-4.5H16M2 11.5h4.5V16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
