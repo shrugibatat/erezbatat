@@ -230,7 +230,8 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 </div>
 <script>
 (function(){
-// ADD VIDEOS ONLY AT THE END (last group, or a new group after it). Never insert or delete mid-list: the device-sync link is a bitmask over this order.
+// SYNC KEYS: permanent order for the device-sync link. A new video can go ANYWHERE in G (any lesson), but its id must ALSO be appended at the END of KEYS. Never reorder or delete KEYS entries.
+var KEYS=["ipaZQAaQWr4","Q3weDetWtZ4","LTj_Wlr9qFI","KUFuo3kiuLU","KL-Gngd5BXQ","3WAG8GYj_NM","uixDjSSEPV0","Q5ocJPIrgTM","8lg2KAw6ttU","GkmRbE1T-GM","itcSVw5YXPY","gabza9kjnnU","zQKglEtbtBk","MQ88AQEMKuU","csuHo8S24Bc","qRWC-2AoOiI","-JLKejGt8Sk","ku2C6MIf0BM","Q_fgp1guY_w","T6HgirYaEJI","VaS5noqLIpM","0V5pyiXPO3w","w4vz8LkaE30","0Obs4QHFI_Q","z3gs_j8Jh_I","wa44udSqY4g","RVoOrVMNisc","e0_nyvH8prg","D83MXinCzuA","ehOt3AjZCic","vXrq7hfL42U","vA0IgByeoXI","vkPQ4aKuwuU","RJ2QhKLbu7M","ESdpYD0YRmM","qg7UuvZKo3Y","lTSTOvLzo5Y","RjD1kJNxd44","SAn6H23LOwc","rtNWEa9hB5s","t7e3KFC9W8E","YPRS9Iy6k0Y","457YaStEW8M","biuhsfrVbAQ","RSsH_NGMwCo","uBxuX3KE5HY"];
 var G=[
 {n:"1",t:"שיעור מבוא",s:"מהם מפתחות התודעה",v:[["ipaZQAaQWr4","מהם מפתחות התודעה?","12:09"],["Q3weDetWtZ4","מה זה חקר קוגניציה, ומהם האתגרים שהוא מביא?","12:01"],["LTj_Wlr9qFI","על חשיבות מפתח הזיכרון","18:03"],["KUFuo3kiuLU","על מנגנון השכל: השוכל והשוכלת","18:19"],["KL-Gngd5BXQ","ארבע שכבות התודעה","23:52"],["3WAG8GYj_NM","מבוא למפתחות הלשון, חלק א׳","18:18"],["uixDjSSEPV0","מבוא למפתחות הלשון, חלק ב׳","17:37"]]},
 {n:"2",t:"מפתח הילדה",v:[["Q5ocJPIrgTM","מבוא למפתח ילדה","16:43"],["8lg2KAw6ttU","התצורה השכלית של מפתח ילדה","17:05"],["GkmRbE1T-GM","התכונות המעצימות של מפתח ילדה","13:22"],["itcSVw5YXPY","התכונות המאתגרות של מפתח ילדה","14:40"],["gabza9kjnnU","מפתח השפה של תודעת ילדה","13:24"]]},
@@ -252,8 +253,8 @@ window.onYouTubeIframeAPIReady=function(){P=new YT.Player("kcif",{host:"https://
 function markCur(){var id=L[cur].id;if(!seen[id]){seen[id]=1;save();$("kcmk").checked=true;build();var pc=document.querySelector('#kcparts .pc.cur');if(pc)pc.classList.add("seen")}}
 setInterval(function(){try{if(P&&P.getDuration&&P.getPlayerState()===1){var d=P.getDuration(),t=P.getCurrentTime();if(d>0&&t/d>=0.9)markCur()}}catch(e){}},5000);
 var tg=document.createElement("script");tg.src="https://www.youtube.com/iframe_api";document.head.appendChild(tg);
-function enc(){var h="",b=0,n=0;L.forEach(function(x,k){if(seen[x.id])b|=1<<(k%4);if(k%4===3||k===L.length-1){h+=b.toString(16);b=0}});return h}
-function dec(h){var c=0;for(var i=0;i<h.length;i++){var v=parseInt(h[i],16);for(var j=0;j<4;j++){var k=i*4+j;if(k<L.length&&(v>>j)&1&&!seen[L[k].id]){seen[L[k].id]=1;c++}}}return c}
+function enc(){var h="",b=0;KEYS.forEach(function(id,k){if(seen[id])b|=1<<(k%4);if(k%4===3||k===KEYS.length-1){h+=b.toString(16);b=0}});return h}
+function dec(h){var c=0;for(var i=0;i<h.length;i++){var v=parseInt(h[i],16);for(var j=0;j<4;j++){var k=i*4+j;if(k<KEYS.length&&(v>>j)&1&&!seen[KEYS[k]]){seen[KEYS[k]]=1;c++}}}return c}
 function slink(){return location.origin+"/keysrec/#sync="+enc()+"."+L[cur].id}
 function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.getElementById("kc").appendChild(d);setTimeout(function(){d.remove()},4000)}
 function save(){try{localStorage.setItem(K+"seen",JSON.stringify(seen));localStorage.setItem(K+"last",L[cur].id)}catch(e){}}
