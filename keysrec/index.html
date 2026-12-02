@@ -286,6 +286,7 @@ go(start,false);
 if(synced)toast("ההתקדמות שלך הועברה למכשיר הזה ✓");
 $("kcsy").onclick=function(){$("kcsp").classList.toggle("on");$("kcwa").href="https://wa.me/?text="+encodeURIComponent("הלינק האישי שלי לקורס מפתחות התודעה (ממשיך מאיפה שעצרתי): "+slink())};
 $("kccp").onclick=function(){var u=slink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("הלינק הועתק")},function(){prompt("העתיקו את הלינק:",u)})};
+document.addEventListener("click",function(e){var sp=document.getElementById("kcsp");if(sp&&sp.classList.contains("on")&&!e.target.closest("#kcsp")&&!e.target.closest("#kcsy"))sp.classList.remove("on")});document.getElementById("kcwa").addEventListener("click",function(){setTimeout(function(){document.getElementById("kcsp").classList.remove("on")},300)});document.getElementById("kccp").addEventListener("click",function(){setTimeout(function(){document.getElementById("kcsp").classList.remove("on")},300)});
 })();
 </script>
 </div>
