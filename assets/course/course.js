@@ -6,7 +6,7 @@ var C=window.COURSE,G=C.groups,KEYS=C.keys,root=document.getElementById("kc");
 function esc(t){return String(t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
 root.innerHTML='<div class="hd"><h1>'+esc(C.title)+'</h1><p>'+esc(C.intro||"כל השיעורים במקום אחד. בוחרים שיעור בתפריט, והסרטונים שלו מתנגנים כאן לפי הסדר.")+'</p></div>'+
 '<div class="trust">'+esc(C.trust||"הקורס עובד בשיטת האמון: נא לא לשתף את הקישור לעמוד הזה עם אנשים מחוץ לבית שלכם. תודה!")+'</div>'+
-(C.files&&C.files.length?'<div class="files">'+C.files.map(function(f){return '<a href="'+esc(f[1])+'" target="_blank" rel="noopener">📄 '+esc(f[0])+'</a>'}).join("")+'</div>':"")+
+(C.files&&C.files.length?'<div class="files">'+C.files.map(function(f){return '<a href="'+esc(f[1])+'"'+(f[1].charAt(0)==="/"?"":' target="_blank" rel="noopener"')+'>📄 '+esc(f[0])+'</a>'}).join("")+'</div>':"")+
 '<div class="wrap"><nav id="kcnav" aria-label="שיעורי הקורס"><div class="prog"><span id="kcpt"></span><div class="bar"><i id="kcbar"></i></div><button class="sync" id="kcsy">📱 להמשיך במכשיר אחר</button><div class="sp" id="kcsp">כדי להמשיך מאותה נקודה בנייד או במחשב אחר: שלחו לעצמכם את הלינק האישי שלכם ופתחו אותו במכשיר השני. ההתקדמות תעבור איתו.<div class="row"><a class="b pri" id="kcwa" target="_blank" rel="noopener">שלח לעצמי בוואטסאפ</a><button class="b" id="kccp">העתק לינק</button></div></div></div></nav>'+
 '<div class="main"><div class="player"><div id="kcif"></div></div><div class="meta"><div class="crumb" id="kccr"></div><h2 id="kcti"></h2>'+
 '<div class="ctl"><button class="b" id="kcpr">→ הקודם</button><button class="b pri" id="kcnx">הבא ←</button><label class="mark"><input type="checkbox" id="kcmk"> סמן שצפיתי</label></div>'+
