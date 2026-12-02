@@ -264,10 +264,10 @@ G.forEach(function(g,gi){var d=document.createElement("div");d.className="grp"+(
 var all=g.v.every(function(v){return seen[v[0]]});if(all)d.className+=" done";
 var h='<button class="gbtn" aria-expanded="'+(!!openG[gi])+'"><span class="num">'+(all?"✓":g.n)+'</span><span class="gtt">'+gname(g)+'<span class="gsub">'+(g.s?g.s+" · ":"")+g.v.length+" סרטונים</span></span><span class=\"chev\">‹</span></button><div class=\"items\">";
 L.forEach(function(x,k){if(x.g!==gi)return;h+='<button class="it'+(k===cur?" cur":"")+(seen[x.id]?" seen":"")+'" data-k="'+k+'"><span class="ck">'+(seen[x.id]?"✓":"")+'</span><span>'+x.t+'</span><span class="du">'+x.d+'</span></button>'});
-d.innerHTML=h+"</div>";d.querySelector(".gbtn").onclick=function(){openG[gi]=!openG[gi];build()};
+d.innerHTML=h+"</div>";d.querySelector(".gbtn").onclick=function(){var o=!openG[gi];openG={};if(o)openG[gi]=true;build()};
 d.querySelectorAll(".it").forEach(function(b){b.onclick=function(){go(+b.dataset.k,true)}});nav.appendChild(d)});
 var n=L.filter(function(x){return seen[x.id]}).length;$("kcpt").textContent="צפית ב-"+n+" מתוך "+L.length+" סרטונים";$("kcbar").style.width=(100*n/L.length)+"%"}
-function go(k,play){cur=k;var x=L[k],g=G[x.g];openG[x.g]=true;
+function go(k,play){cur=k;var x=L[k],g=G[x.g];openG={};openG[x.g]=true;
 load(x.id,play);
 $("kccr").textContent=gname(g)+" · סרטון "+(x.i+1)+" מתוך "+g.v.length;$("kcti").textContent=x.t;
 $("kcpr").disabled=k===0;$("kcnx").disabled=k===L.length-1;$("kcmk").checked=!!seen[x.id];

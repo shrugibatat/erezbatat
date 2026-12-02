@@ -33,7 +33,7 @@ var sub=[g.s,g.v.length>1?g.v.length+" סרטונים":g.v[0][2],g.audio&&g.audi
 var h='<button class="gbtn" aria-expanded="'+(!!openG[gi])+'"><span class="num">'+(all?"✓":esc(g.n))+'</span><span class="gtt">'+esc(gname(g))+'<span class="gsub">'+esc(sub)+'</span></span><span class="chev">‹</span></button><div class="items">';
 if(g.v.length>1)L.forEach(function(x,k){if(x.g!==gi)return;h+='<button class="it'+(k===cur&&!idxOn?" cur":"")+(seen[x.id]?" seen":"")+'" data-k="'+k+'"><span class="ck">'+(seen[x.id]?"✓":"")+'</span><span>'+esc(x.t)+'</span><span class="du">'+esc(x.d)+'</span></button>'});
 if(g.v.length===1){h=h.replace('<span class="chev">‹</span>','').replace('<div class="items">','<div>');var k1=L.findIndex(function(x){return x.g===gi});if(k1===cur&&!idxOn)d.className+=" cur1"}
-d.innerHTML=h+"</div>";d.querySelector(".gbtn").onclick=g.v.length===1?function(){go(L.findIndex(function(x){return x.g===gi}),true)}:function(){openG[gi]=!openG[gi];build()};
+d.innerHTML=h+"</div>";d.querySelector(".gbtn").onclick=g.v.length===1?function(){go(L.findIndex(function(x){return x.g===gi}),true)}:function(){var o=!openG[gi];openG={};if(o)openG[gi]=true;build()};
 d.querySelectorAll(".it").forEach(function(b){b.onclick=function(){go(+b.dataset.k,true)}});nav.appendChild(d)});
 if(C.docsIndex){var di=document.createElement("div");di.className="grp didx"+(idxOn?" cur1":"");di.innerHTML='<button class="gbtn"><span class="num">📚</span><span class="gtt">אינדקס כל החומרים להורדה<span class="gsub">'+G.reduce(function(a,g){return a+(g.docs?g.docs.length:0)},0)+' קבצים מכל השיעורים</span></span></button>';di.querySelector(".gbtn").onclick=showIdx;nav.appendChild(di)}
 var n=L.filter(function(x){return seen[x.id]}).length;$("kcpt").textContent="צפית ב-"+n+" מתוך "+L.length+" סרטונים";$("kcbar").style.width=(100*n/L.length)+"%"}
@@ -49,7 +49,7 @@ function showIdx(){idxOn=true;try{P&&P.pauseVideo()}catch(e){}$("kcmainp").hidde
 G.forEach(function(g,gi){if(!g.docs||!g.docs.length)return;h+='<div class="box"><h3>'+esc(gname(g))+(g.s?' <span class="gsub" style="display:inline">· '+esc(g.s)+'</span>':'')+'</h3>';g.docs.forEach(function(l){h+='<a class="lk" href="'+esc(l[1])+'" target="_blank" rel="noopener">⬇ '+esc(l[0])+'</a>'});h+='<a class="lk" href="#" data-g="'+gi+'">▶ לשיעור</a></div>'});
 var p=$("kcidxp");p.innerHTML=h;p.hidden=false;p.querySelectorAll("a[data-g]").forEach(function(a){a.onclick=function(e){e.preventDefault();go(L.findIndex(function(x){return x.g===+a.dataset.g}),false)}});
 history.replaceState(null,"","#docs");build();if(window.innerWidth<=900)p.scrollIntoView({behavior:"smooth",block:"start"})}
-function go(k,play){if(idxOn){idxOn=false;$("kcidxp").hidden=true;$("kcmainp").hidden=false}cur=k;var x=L[k],g=G[x.g];openG[x.g]=true;var alt=$("kcalt"),fr=document.querySelector("#kc .player iframe")||$("kcif");
+function go(k,play){if(idxOn){idxOn=false;$("kcidxp").hidden=true;$("kcmainp").hidden=false}cur=k;var x=L[k],g=G[x.g];openG={};openG[x.g]=true;var alt=$("kcalt"),fr=document.querySelector("#kc .player iframe")||$("kcif");
 if(/^(img|note):/.test(x.id)){try{P&&P.pauseVideo()}catch(e){}alt.hidden=false;fr.style.display="none";alt.innerHTML=x.id.indexOf("img:")===0?'<img src="'+esc(x.id.slice(4))+'" alt="'+esc(x.t)+'">':'<div class="nt">'+esc(x.id.slice(5))+'</div>';if(!seen[x.id]){seen[x.id]=1}}
 else{alt.hidden=true;fr.style.display="";load(x.id,play)}
 $("kccr").textContent=g.v.length>1?gname(g)+" · סרטון "+(x.i+1)+" מתוך "+g.v.length:(C.unit||"שיעור")+" "+g.n;$("kcti").textContent=x.t;
