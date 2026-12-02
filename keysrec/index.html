@@ -211,13 +211,17 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 #kc .pc.cur{background:var(--a);color:#fff;border-color:var(--a)}#kc .pc.seen:not(.cur){border-color:#2e9e6a}
 #kc .prog{margin:0 0 8px;padding:8px 10px 10px;font-size:13px;color:var(--mu)}
 #kc .bar{height:6px;background:var(--ln);border-radius:6px;margin-top:6px;overflow:hidden}#kc .bar i{display:block;height:100%;background:#2e9e6a;width:0}
+#kc .sync{all:unset;cursor:pointer;display:block;margin-top:8px;color:var(--a2);font-size:13px;font-weight:600}
+#kc .sp{display:none;margin-top:8px;background:#fff;border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:13px;line-height:1.55;color:var(--tx)}#kc .sp.on{display:block}
+#kc .sp .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}#kc .sp .b{padding:7px 12px;font-size:13px}
+#kc .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#2e9e6a;color:#fff;padding:10px 18px;border-radius:999px;font-size:14px;z-index:99;box-shadow:0 6px 20px rgba(0,0,0,.2)}
 @media (max-width:900px){#kc .wrap{grid-template-columns:1fr}#kc nav{position:static;max-height:none;order:2}#kc .main{order:1}#kc .mark{margin-inline-start:0;width:100%}}
 </style>
 <div class="hd"><h1>מפתחות התודעה: כל הקורס</h1>
 <p>כל השיעורים במקום אחד. בוחרים שיעור בתפריט, והסרטונים שלו מתנגנים כאן לפי הסדר.</p></div>
 <div class="trust">הקורס עובד בשיטת האמון: נא לא לשתף את הקישור לעמוד הזה עם אנשים מחוץ לבית שלכם. תודה!</div>
 <div class="wrap">
-<nav id="kcnav" aria-label="שיעורי הקורס"><div class="prog"><span id="kcpt"></span><div class="bar"><i id="kcbar"></i></div></div></nav>
+<nav id="kcnav" aria-label="שיעורי הקורס"><div class="prog"><span id="kcpt"></span><div class="bar"><i id="kcbar"></i></div><button class="sync" id="kcsy">📱 להמשיך במכשיר אחר</button><div class="sp" id="kcsp">כדי להמשיך מאותה נקודה בנייד או במחשב אחר: שלחו לעצמכם את הלינק האישי שלכם ופתחו אותו במכשיר השני. ההתקדמות תעבור איתו.<div class="row"><a class="b pri" id="kcwa" target="_blank" rel="noopener">שלח לעצמי בוואטסאפ</a><button class="b" id="kccp">העתק לינק</button></div></div></div></nav>
 <div class="main"><div class="player"><div id="kcif"></div></div>
 <div class="meta"><div class="crumb" id="kccr"></div><h2 id="kcti"></h2>
 <div class="ctl"><button class="b" id="kcpr">→ הקודם</button><button class="b pri" id="kcnx">הבא ←</button>
@@ -247,6 +251,10 @@ window.onYouTubeIframeAPIReady=function(){P=new YT.Player("kcif",{host:"https://
 function markCur(){var id=L[cur].id;if(!seen[id]){seen[id]=1;save();$("kcmk").checked=true;build();var pc=document.querySelector('#kcparts .pc.cur');if(pc)pc.classList.add("seen")}}
 setInterval(function(){try{if(P&&P.getDuration&&P.getPlayerState()===1){var d=P.getDuration(),t=P.getCurrentTime();if(d>0&&t/d>=0.9)markCur()}}catch(e){}},5000);
 var tg=document.createElement("script");tg.src="https://www.youtube.com/iframe_api";document.head.appendChild(tg);
+function enc(){var h="",b=0,n=0;L.forEach(function(x,k){if(seen[x.id])b|=1<<(k%4);if(k%4===3||k===L.length-1){h+=b.toString(16);b=0}});return h}
+function dec(h){var c=0;for(var i=0;i<h.length;i++){var v=parseInt(h[i],16);for(var j=0;j<4;j++){var k=i*4+j;if(k<L.length&&(v>>j)&1&&!seen[L[k].id]){seen[L[k].id]=1;c++}}}return c}
+function slink(){return location.origin+"/keysrec/#sync="+enc()+"."+L[cur].id}
+function toast(t){var d=document.createElement("div");d.className="toast";d.textContent=t;document.getElementById("kc").appendChild(d);setTimeout(function(){d.remove()},4000)}
 function save(){try{localStorage.setItem(K+"seen",JSON.stringify(seen));localStorage.setItem(K+"last",L[cur].id)}catch(e){}}
 function gname(g){return /^\d/.test(g.n)?"שיעור "+g.n+": "+g.t:g.t}
 function build(){nav.querySelectorAll(".grp").forEach(function(e){e.remove()});
@@ -268,9 +276,14 @@ if(play&&window.innerWidth<=900)document.querySelector("#kc .player").scrollInto
 $("kcpr").onclick=function(){go(cur-1,true)};
 $("kcnx").onclick=function(){seen[L[cur].id]=1;go(cur+1,true)};
 $("kcmk").onchange=function(){if(this.checked)seen[L[cur].id]=1;else delete seen[L[cur].id];save();go(cur,false)};
-var h=location.hash.slice(1),last=null;try{last=localStorage.getItem(K+"last")}catch(e){}
+var h=location.hash.slice(1),last=null,synced=false;
+if(h.indexOf("sync=")===0){var q=h.slice(5).split(".");dec(q[0]);h=q[1]||"";synced=true;try{localStorage.setItem(K+"seen",JSON.stringify(seen))}catch(e){}}
+try{last=localStorage.getItem(K+"last")}catch(e){}
 var start=L.findIndex(function(x){return x.id===h});if(start<0)start=L.findIndex(function(x){return x.id===last});if(start<0)start=0;
 go(start,false);
+if(synced)toast("ההתקדמות שלך הועברה למכשיר הזה ✓");
+$("kcsy").onclick=function(){$("kcsp").classList.toggle("on");$("kcwa").href="https://wa.me/?text="+encodeURIComponent("הלינק האישי שלי לקורס מפתחות התודעה (ממשיך מאיפה שעצרתי): "+slink())};
+$("kccp").onclick=function(){var u=slink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("הלינק הועתק")},function(){prompt("העתיקו את הלינק:",u)})};
 })();
 </script>
 </div>
