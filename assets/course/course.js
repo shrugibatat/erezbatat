@@ -64,7 +64,7 @@ $("kcnx").onclick=function(){seen[L[cur].id]=1;go(cur+1,true)};
 $("kcmk").onchange=function(){if(this.checked)seen[L[cur].id]=1;else delete seen[L[cur].id];save();go(cur,false)};
 var h=location.hash.slice(1),last=null,synced=false;try{last=localStorage.getItem(K+"last")}catch(e){}
 if(h.indexOf("sync=")===0){var q=h.slice(5).split(".");dec(q[0]);h=q[1]||"";synced=true;try{localStorage.setItem(K+"seen",JSON.stringify(seen))}catch(e){}}
-var start=L.findIndex(function(x){return x.id===h});if(start<0)start=L.findIndex(function(x){return x.id===last});if(start<0)start=C.startLatest?L.length-1:0;
+var start=L.findIndex(function(x){return x.id===h});if(start<0)start=L.findIndex(function(x){return x.id===last});if(start<0)start=C.startLatest?L.length-1:0;if(C.startLatest&&L.findIndex(function(x){return x.id===h})<0){var nw=L[L.length-1].id,pn=null;try{pn=localStorage.getItem(K+"newest");localStorage.setItem(K+"newest",nw)}catch(e){}if(pn!==nw)start=L.length-1}
 go(start,false);if(h==="docs"&&C.docsIndex)showIdx();if(synced)toast("ההתקדמות שלך הועברה למכשיר הזה ✓");
 $("kcsy").onclick=function(){$("kcsp").classList.toggle("on");$("kcwa").href="https://wa.me/?text="+encodeURIComponent("הלינק האישי שלי לקורס "+C.title.split(":")[0]+" (ממשיך מאיפה שעצרתי): "+slink())};
 $("kccp").onclick=function(){var u=slink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("הלינק הועתק")},function(){prompt("העתיקו את הלינק:",u)})};
