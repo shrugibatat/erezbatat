@@ -1,5 +1,6 @@
 /* Shared course player (erezbatat.com). Each page sets window.COURSE before loading this file.
    COURSE = {id, title, intro, trust, files:[[label,url]], keys:[videoIds...], groups:[{n,t,s,desc,v:[[id,title,dur]],audio:[[label,url]],links:[[label,url]]}]}
+   OPENING RULE (all course pages, Dec 9 2026): ?N (or ?lesson=N) opens lesson N; else a #videoId; else the last video watched on this device, or the one after it if that one is marked watched (90%+ or checked); else the first video.
    SYNC KEYS: a new video can go ANYWHERE in groups, but its id must ALSO be appended at the END of keys. Never reorder or delete keys. */
 (function(){
 var C=window.COURSE,G=C.groups,KEYS=C.keys,root=document.getElementById("kc");
@@ -64,8 +65,7 @@ $("kcnx").onclick=function(){seen[L[cur].id]=1;go(cur+1,true)};
 $("kcmk").onchange=function(){if(this.checked)seen[L[cur].id]=1;else delete seen[L[cur].id];save();go(cur,false)};
 var h=location.hash.slice(1),last=null,synced=false;try{last=localStorage.getItem(K+"last")}catch(e){}
 if(h.indexOf("sync=")===0){var q=h.slice(5).split(".");dec(q[0]);h=q[1]||"";synced=true;try{localStorage.setItem(K+"seen",JSON.stringify(seen))}catch(e){}}
-var start=L.findIndex(function(x){return x.id===h});if(start<0)start=L.findIndex(function(x){return x.id===last});if(start<0)start=C.startLatest?L.length-1:0;if(C.startLatest&&L.findIndex(function(x){return x.id===h})<0){var nw=L[L.length-1].id,pn=null;try{pn=localStorage.getItem(K+"newest");localStorage.setItem(K+"newest",nw)}catch(e){}if(pn!==nw)start=L.length-1}
-go(start,false);if(h==="docs"&&C.docsIndex)showIdx();if(synced)toast("ההתקדמות שלך הועברה למכשיר הזה ✓");
+var start=-1,qn=(location.search.match(/^\?(?:lesson=)?(\d+)$/)||[])[1];if(qn){var gq=G.findIndex(function(g){return String(g.n)===qn});if(gq>=0)start=L.findIndex(function(x){return x.g===gq})}if(start<0)start=L.findIndex(function(x){return x.id===h});if(start<0){start=L.findIndex(function(x){return x.id===last});if(start>=0&&seen[L[start].id]&&start<L.length-1)start++}if(start<0)start=0;go(start,false);if(h==="docs"&&C.docsIndex)showIdx();if(synced)toast("ההתקדמות שלך הועברה למכשיר הזה ✓");
 $("kcsy").onclick=function(){$("kcsp").classList.toggle("on");$("kcwa").href="https://wa.me/?text="+encodeURIComponent("הלינק האישי שלי לקורס "+C.title.split(":")[0]+" (ממשיך מאיפה שעצרתי): "+slink())};
 $("kccp").onclick=function(){var u=slink();(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(function(){toast("הלינק הועתק")},function(){prompt("העתיקו את הלינק:",u)})};
 document.addEventListener("click",function(e){var sp=document.getElementById("kcsp");if(sp&&sp.classList.contains("on")&&!e.target.closest("#kcsp")&&!e.target.closest("#kcsy"))sp.classList.remove("on")});document.getElementById("kcwa").addEventListener("click",function(){setTimeout(function(){document.getElementById("kcsp").classList.remove("on")},300)});document.getElementById("kccp").addEventListener("click",function(){setTimeout(function(){document.getElementById("kcsp").classList.remove("on")},300)});
