@@ -147,6 +147,15 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 <link rel='stylesheet' id='widget-form-css' href='/wp-content/plugins/elementor-pro/assets/css/widget-form-rtl.min.css?ver=3.33.2' media='all' />
 <link rel='stylesheet' id='elementor-post-988-css' href='/wp-content/uploads/elementor/css/post-988.css?ver=1774819664' media='all' />
 
+<style id="hero-banner-css">
+.hero-banner{position:relative;width:100%;aspect-ratio:3/1;overflow:hidden;background:#0b0d1a}
+.hero-banner__slide{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease-in-out}
+.hero-banner__slide.is-active{opacity:1}
+.hero-banner__slide img{display:block;width:100%;height:100%;object-fit:contain}
+.hero-banner__title{position:absolute!important;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
+@media (max-width:767px){.hero-banner{aspect-ratio:3/2}}
+@media (prefers-reduced-motion:reduce){.hero-banner__slide{transition:none}}
+</style>
 </head>
 <body class="rtl home wp-singular page-template page-template-elementor_header_footer page page-id-35 page-parent wp-custom-logo wp-embed-responsive wp-theme-hello-elementor eio-default hello-elementor-default elementor-default elementor-template-full-width elementor-kit-8 elementor-page elementor-page-35">
 
@@ -188,10 +197,35 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 				</div>
 				</header>
 				<div data-elementor-type="wp-page" data-elementor-id="35" class="elementor elementor-35" data-elementor-post-type="page">
-		<div class="elementor-element elementor-element-8efdb44 e-con-full e-flex e-con e-parent" data-id="8efdb44" data-element_type="container" data-settings="{&quot;background_background&quot;:&quot;classic&quot;}">
-				<div class="elementor-element elementor-element-391121f force-ltr animated-slow elementor-widget__width-initial elementor-widget elementor-widget-heading" data-id="391121f" data-element_type="widget" data-settings="{&quot;_animation&quot;:&quot;none&quot;}" data-widget_type="heading.default">
-					<h1 class="elementor-heading-title elementor-size-default">חוקר קוגניציה, ארכיטקט תוכנה<br>יוצר תוכן, מרצה ומלמד</h1>				</div>
-				</div>
+		<section class="hero-banner" aria-label="באנר ראשי">
+	<h1 class="hero-banner__title">חוקר קוגניציה, ארכיטקט תוכנה, יוצר תוכן, מרצה ומלמד</h1>
+	<picture class="hero-banner__slide is-active">
+		<source media="(max-width: 767px)" srcset="/assets/banners/banner-1-mobile.webp" width="1200" height="800">
+		<img src="/assets/banners/banner-1-desktop.webp" width="2400" height="800" alt="אם הגעת לכאן, הכל מדויק." loading="eager" fetchpriority="high" decoding="async">
+	</picture>
+	<picture class="hero-banner__slide">
+		<source media="(max-width: 767px)" srcset="/assets/banners/banner-2-mobile.webp" width="1200" height="800">
+		<img src="/assets/banners/banner-2-desktop.webp" width="2400" height="800" alt="תוכן | ייעוצים אישיים | קורסים | הרצאות" loading="lazy" decoding="async">
+	</picture>
+	<picture class="hero-banner__slide">
+		<source media="(max-width: 767px)" srcset="/assets/banners/banner-3-mobile.webp" width="1200" height="800">
+		<img src="/assets/banners/banner-3-desktop.webp" width="2400" height="800" alt="דרך הריפוי: ריטריט יום, קהילת חוק האחד. יום שישי 15.1.27, 08:00-15:00, שדות ים" loading="lazy" decoding="async">
+	</picture>
+</section>
+<script>
+(function () {
+	var slides = document.querySelectorAll('.hero-banner__slide');
+	if (!slides.length) return;
+	var i = Math.floor(Math.random() * slides.length);
+	function show(n) {
+		slides.forEach(function (s, k) { s.classList.toggle('is-active', k === n); });
+		var img = slides[n].querySelector('img');
+		if (img.loading === 'lazy') img.loading = 'eager';
+	}
+	show(i);
+	if (slides.length > 1) setInterval(function () { i = (i + 1) % slides.length; show(i); }, 30000);
+})();
+</script>
 		<div class="elementor-element elementor-element-f42e94c e-flex e-con-boxed e-con e-parent" data-id="f42e94c" data-element_type="container">
 					<div class="e-con-inner">
 		<div class="elementor-element elementor-element-73058d9 e-con-full e-flex e-con e-child" data-id="73058d9" data-element_type="container">
