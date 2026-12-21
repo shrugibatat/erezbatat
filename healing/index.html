@@ -274,6 +274,7 @@ footer a{color:#f0c9ea}
 
         <div class="field"><label class="consent"><input type="checkbox" id="f-consent" required><span><b>אני מאשר.ת</b> כי ידוע לי שעלות ההשתתפות בריטריט היא כ־450 ש״ח לאדם. לינק לתשלום בפייבוקס יישלח בוואטסאפ לאחר ההרשמה. <span class="req">*</span></span></label></div>
 
+        <div id="f-hc" style="display:flex;justify-content:center;margin-top:22px"></div>
         <div class="submit"><button class="btn" type="submit" id="f-submit" disabled>שליחת ההרשמה</button></div>
         <div class="msg" id="f-msg" role="status" aria-live="polite"></div>
       </form>
@@ -297,6 +298,9 @@ const KEYS=["26b96ddb-e56f-497d-b9ac-ba6a2ae0fdc5","0b8312d2-30f2-4e60-bcf8-26ce
 const form=document.getElementById('regform'),msg=document.getElementById('f-msg'),btn=document.getElementById('f-submit'),consent=document.getElementById('f-consent');
 const syncBtn=()=>{btn.disabled=!consent.checked;btn.title=consent.checked?'':'יש לאשר את עלות ההשתתפות'};consent.addEventListener('change',syncBtn);syncBtn();
 function pick(group){const v=form.querySelector('input[name="'+group+'"]:checked');if(!v)return'';return v.value==='other'?(document.getElementById(group+'-other').value.trim()||'אחר'):v.value}
+// hCaptcha (Web3Forms site key), Dec 21, 2026. The token is single-use, so it goes with the first key (Aeon's form, captcha ON).
+let hcId=null;window.healHc=()=>{hcId=hcaptcha.render('f-hc',{sitekey:'50b2fe65-b00b-4b9e-ad62-3ba471098be2'})};
+{const sc=document.createElement('script');sc.src='https://js.hcaptcha.com/1/api.js?recaptchacompat=off&render=explicit&hl=he&onload=healHc';sc.async=true;document.head.appendChild(sc)}
 form.addEventListener('submit',async ev=>{
   ev.preventDefault();msg.className='msg';
   const name=form['f-name'].value.trim(),phone=form['f-phone'].value.trim(),email=form['f-email'].value.trim();
@@ -306,17 +310,19 @@ form.addEventListener('submit',async ev=>{
   else if(!people)err='נא לבחור מספר אנשים';else if(!diet)err='נא לבחור העדפה תזונתית';else if(!form['f-consent'].checked)err='נא לאשר את עלות ההשתתפות';
   if(err){msg.textContent=err;msg.className='msg err';return}
   if(form.botcheck.checked)return;
+  const hct=hcId!==null?hcaptcha.getResponse(hcId):'';
+  if(!hct){msg.textContent='נא לסמן את התיבה "אני אנושי" ואז לשלוח';msg.className='msg err';return}
   btn.disabled=true;btn.textContent='שולח...';
   const data={subject:'הרשמה לריטריט דרך הריפוי: '+name,from_name:'דרך הריפוי · הרשמה',replyto:email,
     'שם מלא':name,'טלפון':phone,'מייל':email,'מספר אנשים':people,'שמות המשתתפים הנוספים':form['f-others'].value.trim()||'-',
     'העדפה תזונתית':diet,'אלרגיות ורגישות למזון':form['f-allergy'].value.trim()||'-','משהו נוסף שחשוב לדעת':form['f-more'].value.trim()||'-',
     'אישור עלות':'מאשר.ת (450 ש"ח לאדם, לינק לתשלום בפייבוקס בוואטסאפ)'};
   try{
-    const res=await Promise.allSettled(KEYS.map(k=>fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:k},data))}).then(r=>r.json())));
+    const res=await Promise.allSettled(KEYS.map(k=>fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(Object.assign({access_key:k},data,k===KEYS[0]?{'h-captcha-response':hct}:{}))}).then(r=>r.json())));
     const j=res.find(x=>x.status==='fulfilled'&&x.value.success)?{success:true}:{success:false,message:'all sends failed'};
     if(j.success){form.querySelectorAll('.field,.submit').forEach(e=>e.style.display='none');msg.innerHTML='תודה, '+name.replace(/[<>&]/g,'')+'! 🌿<br>ההרשמה התקבלה. ניצור קשר בוואטסאפ לגבי אישור ההשתתפות ופרטי התשלום.';msg.className='msg ok'}
     else throw new Error(j.message)
-  }catch(e){msg.textContent='משהו השתבש בשליחה. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.';msg.className='msg err';btn.textContent='שליחת ההרשמה';syncBtn()}
+  }catch(e){msg.textContent='משהו השתבש בשליחה. אפשר לנסות שוב, או לכתוב לנו בוואטסאפ.';msg.className='msg err';btn.textContent='שליחת ההרשמה';syncBtn();try{hcaptcha.reset(hcId)}catch(_){}}
 });
 </script>
 </body>

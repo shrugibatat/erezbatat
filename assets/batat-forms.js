@@ -50,6 +50,32 @@
     form.appendChild(wrap);
   }
 
+  // hCaptcha (Web3Forms' own site key; turned on in the Web3Forms dashboard, Dec 21, 2026).
+  var HC_SITEKEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
+  var HC_TEXT = "נא לסמן את התיבה \"אני אנושי\" ואז לשלוח.";
+  var hcReady = false;
+  window.batatHcReady = function () {
+    hcReady = true;
+    document.querySelectorAll("form.elementor-form").forEach(addCaptcha);
+  };
+  (function () {
+    var sc = document.createElement("script");
+    sc.src = "https://js.hcaptcha.com/1/api.js?recaptchacompat=off&render=explicit&hl=he&onload=batatHcReady";
+    sc.async = true; sc.defer = true;
+    document.head.appendChild(sc);
+  })();
+  function addCaptcha(form) {
+    if (!hcReady || form.dataset.hcId !== undefined) return;
+    var box = document.createElement("div");
+    box.className = "batat-hcaptcha";
+    box.setAttribute("style", "margin:10px 0;width:100%");
+    var btn = form.querySelector("[type=submit]");
+    var group = btn && (btn.closest(".elementor-field-group") || btn);
+    if (group && group.parentNode) group.parentNode.insertBefore(box, group);
+    else form.appendChild(box);
+    form.dataset.hcId = window.hcaptcha.render(box, { sitekey: HC_SITEKEY });
+  }
+
   document.querySelectorAll("form.elementor-form").forEach(addHoneypot);
 
   // Capture phase on window runs before Elementor's own (jQuery) submit handler,
@@ -65,13 +91,26 @@
     }
 
     addHoneypot(form); // popups can render their form after page load
+    addCaptcha(form);
+    var token = form.dataset.hcId !== undefined ? window.hcaptcha.getResponse(form.dataset.hcId) : "";
+    if (!token) {
+      var old = form.querySelector(".batat-form-message");
+      if (old) old.remove();
+      var note = document.createElement("div");
+      note.className = "batat-form-message elementor-message elementor-message-danger";
+      note.setAttribute("role", "alert");
+      note.textContent = HC_TEXT;
+      form.appendChild(note);
+      return;
+    }
     var page = document.title.replace(/\s*-\s*ארז בטאט\s*$/, "");
     var data = {
       access_key: KEY,
       subject: "batat.com: " + page,
       from_name: "batat.com",
       "עמוד": location.href,
-      botcheck: form.querySelector("input[name=botcheck]").checked
+      botcheck: form.querySelector("input[name=botcheck]").checked,
+      "h-captcha-response": token
     };
     var seen = {};
     form.querySelectorAll("input, textarea, select").forEach(function (el) {
@@ -101,6 +140,9 @@
         if (res.success) form.reset();
       })
       .catch(function () { showMessage(form, false); })
-      .then(function () { if (button) button.disabled = false; });
+      .then(function () {
+        if (button) button.disabled = false;
+        try { window.hcaptcha.reset(form.dataset.hcId); } catch (err) {}
+      });
   }, true);
 })();
