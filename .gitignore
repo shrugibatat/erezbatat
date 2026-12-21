@@ -1,3 +1,6 @@
 .DS_Store
 wp-content/uploads/**/*.pdf
 wp-content/uploads/**/*.mp3
+test-lock/
+test-redesign/
+.claude/
