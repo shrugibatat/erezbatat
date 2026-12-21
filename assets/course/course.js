@@ -36,7 +36,8 @@ if(g.v.length>1)L.forEach(function(x,k){if(x.g!==gi)return;h+='<button class="it
 if(g.v.length===1){h=h.replace('<span class="chev">‹</span>','').replace('<div class="items">','<div>');var k1=L.findIndex(function(x){return x.g===gi});if(k1===cur&&!idxOn)d.className+=" cur1"}
 d.innerHTML=h+"</div>";d.querySelector(".gbtn").onclick=g.v.length===1?function(){go(L.findIndex(function(x){return x.g===gi}),true)}:function(){var o=!openG[gi];openG={};if(o)openG[gi]=true;build()};
 d.querySelectorAll(".it").forEach(function(b){b.onclick=function(){go(+b.dataset.k,true)}});nav.appendChild(d)});
-if(C.docsIndex){var di=document.createElement("div");di.className="grp didx"+(idxOn?" cur1":"");di.innerHTML='<button class="gbtn"><span class="num">📚</span><span class="gtt">אינדקס כל החומרים להורדה<span class="gsub">'+G.reduce(function(a,g){return a+(g.docs?g.docs.length:0)},0)+' קבצים מכל השיעורים</span></span></button>';di.querySelector(".gbtn").onclick=showIdx;nav.appendChild(di)}
+if(C.docsIndex){var di=document.createElement("div");di.className="grp didx"+(idxOn==="all"?" cur1":"");di.innerHTML='<button class="gbtn"><span class="num">📚</span><span class="gtt">אינדקס כל החומרים להורדה<span class="gsub">'+G.reduce(function(a,g){return a+(g.docs?g.docs.length:0)},0)+' קבצים מכל השיעורים</span></span></button>';di.querySelector(".gbtn").onclick=function(){showIdx("all")};nav.appendChild(di)}
+var np=G.reduce(function(a,g){return a+(g.docs?g.docs.filter(isPr).length:0)},0);if(C.practiceIndex&&np){var dp=document.createElement("div");dp.className="grp didx dpr"+(idxOn==="pr"?" cur1":"");dp.innerHTML='<button class="gbtn"><span class="num">🧘</span><span class="gtt">רק התרגולים<span class="gsub">'+np+(np>1?' קובצי תרגול':' קובץ תרגול')+'</span></span></button>';dp.querySelector(".gbtn").onclick=function(){showIdx("pr")};nav.appendChild(dp)}
 var n=L.filter(function(x){return seen[x.id]}).length;$("kcpt").textContent="צפית ב-"+n+" מתוך "+L.length+" סרטונים";$("kcbar").style.width=(100*n/L.length)+"%"}
 function extra(g){var h="";if(g.desc)h+='<p class="desc">'+esc(g.desc)+'</p>';
 if(g.audio&&g.audio.length){h+='<div class="box"><h3>🎧 '+(g.audio.length>1?"המדיטציות של המפגש":"המדיטציה של המפגש")+'</h3>';
@@ -45,11 +46,11 @@ if(g.docs&&g.docs.length){h+='<div class="box"><h3>📄 חומרים להורד�
 if(g.links&&g.links.length){h+='<div class="box">';g.links.forEach(function(l){h+='<a class="lk" href="'+esc(l[1])+'" target="_blank" rel="noopener">🔗 '+esc(l[0])+'</a>'});h+='</div>'}
 $("kcextra").innerHTML=h;
 $("kcextra").querySelectorAll("audio").forEach(function(au){au.addEventListener("play",function(){$("kcextra").querySelectorAll("audio").forEach(function(o){if(o!==au)o.pause()});try{P&&P.pauseVideo()}catch(e){}})})}
-var idxOn=false;
-function showIdx(){idxOn=true;try{P&&P.pauseVideo()}catch(e){}$("kcmainp").hidden=true;var h='<div class="meta"><div class="crumb">כל השיעורים</div><h2>אינדקס כל החומרים להורדה</h2></div>';
-G.forEach(function(g,gi){if(!g.docs||!g.docs.length)return;h+='<div class="box"><h3>'+esc(gname(g))+(g.s?' <span class="gsub" style="display:inline">· '+esc(g.s)+'</span>':'')+'</h3>';g.docs.forEach(function(l){h+='<a class="lk" href="'+esc(l[1])+'" target="_blank" rel="noopener">⬇ '+esc(l[0])+'</a>'});h+='<a class="lk" href="#" data-g="'+gi+'">▶ לשיעור</a></div>'});
+var idxOn=false;function isPr(l){return l[2]==="p"}
+function showIdx(m){idxOn=m;var pr=m==="pr";try{P&&P.pauseVideo()}catch(e){}$("kcmainp").hidden=true;var h='<div class="meta"><div class="crumb">כל השיעורים</div><h2>'+(pr?"רק התרגולים":"אינדקס כל החומרים להורדה")+'</h2></div>';
+G.forEach(function(g,gi){var ds=(g.docs||[]).filter(function(l){return !pr||isPr(l)});if(!ds.length)return;h+='<div class="box"><h3>'+esc(gname(g))+(g.s?' <span class="gsub" style="display:inline">· '+esc(g.s)+'</span>':'')+'</h3>';ds.forEach(function(l){h+='<a class="lk" href="'+esc(l[1])+'" target="_blank" rel="noopener">⬇ '+esc(l[0])+'</a>'});h+='<a class="lk" href="#" data-g="'+gi+'">▶ לשיעור</a></div>'});
 var p=$("kcidxp");p.innerHTML=h;p.hidden=false;p.querySelectorAll("a[data-g]").forEach(function(a){a.onclick=function(e){e.preventDefault();go(L.findIndex(function(x){return x.g===+a.dataset.g}),false)}});
-history.replaceState(null,"","#docs");build();if(window.innerWidth<=900)p.scrollIntoView({behavior:"smooth",block:"start"})}
+history.replaceState(null,"",pr?"#practice":"#docs");build();if(window.innerWidth<=900)p.scrollIntoView({behavior:"smooth",block:"start"})}
 function go(k,play){if(idxOn){idxOn=false;$("kcidxp").hidden=true;$("kcmainp").hidden=false}cur=k;var x=L[k],g=G[x.g];openG={};openG[x.g]=true;var alt=$("kcalt"),fr=document.querySelector("#kc .player iframe")||$("kcif");
 if(/^(img|note):/.test(x.id)){try{P&&P.pauseVideo()}catch(e){}alt.hidden=false;fr.style.display="none";alt.innerHTML=x.id.indexOf("img:")===0?'<img src="'+esc(x.id.slice(4))+'" alt="'+esc(x.t)+'">':'<div class="nt">'+esc(x.id.slice(5))+'</div>';if(!seen[x.id]){seen[x.id]=1}}
 else{alt.hidden=true;fr.style.display="";load(x.id,play)}
