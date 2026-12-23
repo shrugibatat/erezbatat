@@ -39,6 +39,8 @@
 @media (max-width:900px){#kc .wrap{grid-template-columns:1fr}#kc nav{position:static;max-height:none;order:2}#kc .main{order:1}#kc .mark{margin-inline-start:0;width:100%}}
 
 #kc .desc{margin:14px 0 0;font-size:16px;line-height:1.7;color:var(--tx)}
+#kc .note{margin:12px 0 0;padding:10px 14px;font-size:16px;line-height:1.6;color:#7a2e00;background:#fff3e0;border-right:4px solid #e8740c;border-radius:6px}
+#kc .note b{font-weight:700}
 #kc .box{margin-top:22px;background:var(--bg);border:1px solid var(--ln);border-radius:14px;padding:14px 16px}
 #kc .box h3{margin:0 0 10px;font-size:16px;color:var(--a2)}
 #kc .au{display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--ln)}#kc .au:first-of-type{border-top:0;padding-top:0}
